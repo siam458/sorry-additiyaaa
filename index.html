@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sorry, I love you, Additiyaa</title>
+<meta name="claude:search" content="A black screen where rose-pink serif words, only sorry, I love you and the name Additiyaa, gradually fill the centre and expand into a large heart shape made only of text. The words keep fading out and changing. Similar to a typographic heart or text-art love animation.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+canvas{display:block;width:100%;height:100%;background:#000}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(function(){
+"use strict";
+/* ---------- phrases  ---------- */
+function build(){
+  // The same two messages in many languages. Additiyaa is kept as the name.
+  var translations = [
+    ["English","Sorry","I love you"],
+    ["Bangla","দুঃখিত","আমি তোমাকে ভালোবাসি"],
+    ["Hindi","माफ़ करना","मैं तुमसे प्यार करता हूँ"],
+    ["Urdu","معاف کرنا","میں تم سے محبت کرتا ہوں"],
+    ["Arabic","آسف","أحبك"],
+    ["Persian","ببخشید","دوستت دارم"],
+    ["French","Pardon","Je t’aime"],
+    ["Spanish","Lo siento","Te amo"],
+    ["Portuguese","Desculpa","Eu te amo"],
+    ["Italian","Mi dispiace","Ti amo"],
+    ["German","Es tut mir leid","Ich liebe dich"],
+    ["Dutch","Het spijt me","Ik hou van jou"],
+    ["Swedish","Förlåt","Jag älskar dig"],
+    ["Norwegian","Unnskyld","Jeg elsker deg"],
+    ["Danish","Undskyld","Jeg elsker dig"],
+    ["Finnish","Anteeksi","Rakastan sinua"],
+    ["Polish","Przepraszam","Kocham cię"],
+    ["Czech","Promiň","Miluji tě"],
+    ["Slovak","Prepáč","Ľúbim ťa"],
+    ["Hungarian","Sajnálom","Szeretlek"],
+    ["Romanian","Îmi pare rău","Te iubesc"],
+    ["Greek","Συγγνώμη","Σ’ αγαπώ"],
+    ["Russian","Прости","Я тебя люблю"],
+    ["Ukrainian","Вибач","Я тебе кохаю"],
+    ["Bulgarian","Съжалявам","Обичам те"],
+    ["Serbian","Извини","Волим те"],
+    ["Croatian","Oprosti","Volim te"],
+    ["Turkish","Özür dilerim","Seni seviyorum"],
+    ["Azerbaijani","Bağışla","Mən səni sevirəm"],
+    ["Armenian","Ներիր","Ես քեզ սիրում եմ"],
+    ["Georgian","მაპატიე","მიყვარხარ"],
+    ["Chinese","对不起","我爱你"],
+    ["Japanese","ごめんね","愛してる"],
+    ["Korean","미안해","사랑해"],
+    ["Thai","ขอโทษนะ","ฉันรักคุณ"],
+    ["Vietnamese","Xin lỗi","Anh yêu em"],
+    ["Indonesian","Maaf","Aku cinta kamu"],
+    ["Malay","Maafkan saya","Saya sayang awak"],
+    ["Filipino","Pasensya na","Mahal kita"],
+    ["Nepali","माफ गर","म तिमीलाई माया गर्छु"],
+    ["Punjabi","ਮਾਫ਼ ਕਰਨਾ","ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ"],
+    ["Tamil","மன்னிக்கவும்","நான் உன்னை காதலிக்கிறேன்"],
+    ["Telugu","క్షమించు","నేను నిన్ను ప్రేమిస్తున్నాను"],
+    ["Kannada","ಕ್ಷಮಿಸಿ","ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ"],
+    ["Malayalam","ക്ഷമിക്കണം","ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു"],
+    ["Swahili","Samahani","Nakupenda"],
+    ["Amharic","ይቅርታ","እወድሻለሁ"],
+    ["Yoruba","Ẹ má bínú","Mo nífẹ̀ẹ́ rẹ"],
+    ["Zulu","Ngiyaxolisa","Ngiyakuthanda"],
+    ["Hebrew","סליחה","אני אוהב אותך"],
+    ["Albanian","Më fal","Të dua"],
+    ["Icelandic","Fyrirgefðu","Ég elska þig"],
+    ["Irish","Tá brón orm","Tá grá agam duit"],
+    ["Welsh","Mae'n ddrwg gen i","Rwy'n dy garu di"],
+    ["Latin","Me paenitet","Te amo"]
+  ];
+
+  var out = [];
+  translations.forEach(function(row){
+    var sorry = row[1], love = row[2];
+    out.push(sorry, love, sorry + ", Additiyaa", love + ", Additiyaa");
+    out.push("Additiyaa, " + sorry, "Additiyaa, " + love);
+  });
+  out.push(
+    "Sorry","I love you","Additiyaa","Sorry, Additiyaa","I love you, Additiyaa",
+    "Sorry, I love you","I love you, sorry","Additiyaa, sorry","Additiyaa, I love you",
+    "Sorry, sorry","I love you, I love you","Sorry, I love you, Additiyaa",
+    "I love you, Additiyaa, sorry","Sorry, Additiyaa, I love you","Additiyaa, I love you, sorry",
+    "Sorry Additiyaa","I love you Additiyaa","Additiyaa, Additiyaa"
+  );
+  return out;
+}
+var PHRASES=build();
+
+/* ---------- heart geometry ---------- */
+function heartPt(a){
+  return [16*Math.pow(Math.sin(a),3),
+    13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a)];
+}
+var RAW=[],i;
+for(i=0;i<720;i++)RAW.push(heartPt(2*Math.PI*i/720));
+var RXMIN=Math.min.apply(null,RAW.map(function(p){return p[0];})),RXMAX=-RXMIN;
+var RYMIN=Math.min.apply(null,RAW.map(function(p){return p[1];})),RYMAX=Math.max.apply(null,RAW.map(function(p){return p[1];}));
+function spansAt(poly,y){
+  var xs=[],n=poly.length,a,b;
+  for(var k=0;k<n;k++){a=poly[k];b=poly[(k+1)%n];
+    if((a[1]<=y&&y<b[1])||(b[1]<=y&&y<a[1]))xs.push(a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]));}
+  xs.sort(function(p,q){return p-q;});
+  var r=[];for(k=0;k+1<xs.length;k+=2)r.push([xs[k],xs[k+1]]);return r;
+}
+function inter(f,s){
+  var r=[];f.forEach(function(a){s.forEach(function(b){
+    var l=Math.max(a[0],b[0]),h=Math.min(a[1],b[1]);if(h-l>0)r.push([l,h]);});});return r;
+}
+
+/* ---------- animation ---------- */
+var VAR=[{m:[232,34,72],g:[255,30,85],p:.70},{m:[255,92,134],g:[255,40,100],p:.22},{m:[255,190,205],g:[255,60,120],p:.08}];
+var GROW=15,FADE_IN=1.6,FADE_OUT=1.8;
+var cv=document.getElementById("c"),ctx=cv.getContext("2d");
+var W=0,H=0,dpr=1,fs=10,slots=[],poolW=[],poolP=[],visible={},recent=[],start=performance.now()/1000,fontStr="";
+var FAMILY='Georgia,"Palatino Linotype","Book Antiqua",Cambria,"Times New Roman",serif';
+function rnd(a,b){return a+Math.random()*(b-a);}
+function smooth(v){v=v<0?0:v>1?1:v;return v*v*(3-2*v);}
+
+function partition(L){
+  var w=[],rem=L,lo=6*fs,hi=15*fs,x;
+  while(rem>0.5){
+    if(rem<=hi)x=rem;else{x=rnd(lo,hi);if(rem-x<lo)x=rem/2;}
+    w.push(x);rem-=x;}
+  return w;
+}
+function centred(L){
+  var c=Math.random()<.5?rnd(8*fs,15*fs):0,half=(L-c)/2;
+  if(half<6*fs)return L<=16*fs?[L]:partition(L);
+  var s=partition(half);
+  return s.slice().reverse().concat(c?[c]:[],s);
+}
+function makeSlot(x,y,avail,cx,cy,hw,hh){
+  var d=Math.hypot((x-cx)/(hw/2),(y-cy)/(hh/2));
+  var act=d*GROW*.92+rnd(0,1.4);
+  return {x:x,y:y,avail:Math.max(avail,3*fs),act:act,phrase:null,birth:0,life:0,peak:1,v:0,
+    next:act,amp:fs*rnd(.05,.13),w1:rnd(.25,.55),w2:rnd(.2,.5),p1:rnd(0,6.28),p2:rnd(0,6.28)};
+}
+function rebuild(){
+  dpr=Math.min(window.devicePixelRatio||1,2);
+  W=window.innerWidth;H=window.innerHeight;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  visible={};recent=[];
+  var sc=Math.min(W*.92/(RXMAX-RXMIN),H*.86/(RYMAX-RYMIN)),cx=W/2,cy=H/2,ym=(RYMAX+RYMIN)/2;
+  var poly=RAW.map(function(p){return [cx+p[0]*sc,cy-(p[1]-ym)*sc];});
+  var top=Infinity,bot=-Infinity;
+  poly.forEach(function(p){top=Math.min(top,p[1]);bot=Math.max(bot,p[1]);});
+  var hh=bot-top,hw=(RXMAX-RXMIN)*sc;
+  fs=Math.max(8,Math.min(24,hh/76));
+  var rowH=fs*1.42,gap=fs*1.1,margin=fs*.55;
+  fontStr="bold "+fs.toFixed(1)+"px "+FAMILY;
+  ctx.font=fontStr;
+  var pairs=PHRASES.map(function(p){return [ctx.measureText(p).width,p];}).sort(function(a,b){return a[0]-b[0];});
+  poolW=pairs.map(function(p){return p[0];});poolP=pairs.map(function(p){return p[1];});
+  slots=[];
+  for(var y=top+rowH*.6;y<bot-fs*.5;y+=rowH){
+    var sp=inter(inter(spansAt(poly,y),spansAt(poly,y-fs*.55)),spansAt(poly,y+fs*.55));
+    sp.forEach(function(s){
+      var xl=s[0]+margin,xr=s[1]-margin,L=xr-xl;
+      if(L<6*fs)return;
+      var mid=(xl+xr)/2,ws,x,k;
+      if(Math.abs(mid-cx)<2){
+        ws=centred(L);x=xl;
+        ws.forEach(function(w){slots.push(makeSlot(x+w/2,y,w-gap,cx,cy,hw,hh));x+=w;});
+      }else if(mid<cx){
+        ws=partition(L);x=xl;
+        ws.forEach(function(w){var sx=x+w/2;
+          slots.push(makeSlot(sx,y,w-gap,cx,cy,hw,hh));
+          slots.push(makeSlot(2*cx-sx,y,w-gap,cx,cy,hw,hh));x+=w;});
+      }
+    });
+  }
+  if(performance.now()/1000-start>GROW+2)slots.forEach(function(s){s.act=0;s.next=0;});
+}
+function pick(avail){
+  var hi=0,a=0,b=poolW.length;
+  while(a<b){var m=(a+b)>>1;if(poolW[m]<=avail)a=m+1;else b=m;}
+  hi=a;if(!hi)return poolP[0];
+  a=0;b=hi;var t=avail*.62;
+  while(a<b){var m2=(a+b)>>1;if(poolW[m2]<t)a=m2+1;else b=m2;}
+  var lo=a>=hi?Math.max(0,hi-40):a,c=null;
+  for(var n=0;n<14;n++){
+    c=poolP[lo+Math.floor(Math.random()*(hi-lo))];
+    if(!visible[c]&&recent.indexOf(c)<0)break;}
+  return c;
+}
+function spawn(s,t,stagger){
+  s.phrase=pick(s.avail);s.life=rnd(7,16);
+  s.birth=t-(stagger?rnd(0,s.life*.85):0);
+  var r=Math.random();s.v=r<VAR[0].p?0:r<VAR[0].p+VAR[1].p?1:2;
+  s.peak=s.v===0?rnd(.62,1):rnd(.8,1);
+  visible[s.phrase]=1;recent.push(s.phrase);if(recent.length>350)recent.shift();
+}
+function frame(){
+  var t=performance.now()/1000-start,introDone=t>GROW+2;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+  ctx.font=fontStr;ctx.textAlign="center";ctx.textBaseline="middle";
+  for(var i=0;i<slots.length;i++){
+    var s=slots[i];
+    if(t<s.act)continue;
+    if(!s.phrase){
+      if(t<s.next)continue;
+      spawn(s,t,introDone&&s.act===0&&s.birth===0);
+    }
+    var age=t-s.birth;
+    if(age>=s.life){delete visible[s.phrase];s.phrase=null;s.next=t+rnd(.05,1.3);continue;}
+    var a=s.peak*smooth(age/FADE_IN)*smooth((s.life-age)/FADE_OUT);
+    if(a<.02)continue;
+    var v=VAR[s.v],px=s.x+s.amp*Math.sin(s.w1*t+s.p1),py=s.y+s.amp*Math.sin(s.w2*t+s.p2);
+    ctx.shadowColor="rgba("+v.g[0]+","+v.g[1]+","+v.g[2]+","+(a*.85).toFixed(2)+")";
+    ctx.shadowBlur=fs*.9;
+    ctx.fillStyle="rgba("+v.m[0]+","+v.m[1]+","+v.m[2]+","+a.toFixed(3)+")";
+    ctx.direction=/[\u0590-\u08FF]/.test(s.phrase)?"rtl":"ltr";
+    ctx.fillText(s.phrase,px,py);
+    ctx.direction="ltr";
+  }
+  ctx.shadowBlur=0;
+  requestAnimationFrame(frame);
+}
+var rt=null;
+window.addEventListener("resize",function(){clearTimeout(rt);rt=setTimeout(rebuild,150);});
+rebuild();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
